@@ -1,0 +1,24 @@
+// File with team details and who did which part of the code
+SECTION:       S05
+
+ZIP_FILE:      CS213_A_Part1_S05_20250637_ID2_ID3_ID4.zip
+
+ID1:           20250637
+NAME1:         Maryam Mostafa
+FILES1:        
+
+ID2:           20250002
+NAME2:         Full Name
+FILES2:        
+
+ID3:           20250003
+NAME3:         Full Name
+FILES3:        
+
+ID4:           20250004
+NAME4:         Full Name
+FILES4:        
+
+GITHUB:        https://github.com/maryammostafa0/BoardGame-OOP-fall26
+VIDEO_DESIGN:  https://youtube.com/...
+VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
