@@ -1,11 +1,21 @@
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
 #include "Memory_Game.h"
+#include "Infinity_Tic-Tac-Toe.h"
 #include <iostream>
 
 void play_memoryxo() {
     auto ui = std::make_shared<MemoryConsoleUI>();
     auto board = std::make_shared<MemoryBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_infinity() {
+    auto ui = std::make_shared<Infinity_UI>();
+    auto board = std::make_shared<Infinity_Board>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -28,6 +38,7 @@ int main() {
             << "==============================\n"
             << "1. Classic X-O (3x3)\n"
             << "2. Memory X-O (3x3)\n"
+            << "3. Infinity Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -45,6 +56,9 @@ int main() {
             break;
         case 2:
             play_memoryxo();
+            break;
+        case 3:
+            play_infinity();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
