@@ -1,24 +1,24 @@
 // File with team details and who did which part of the code
-SECTION:       S05
+SECTION:       S21, S22
 
-ZIP_FILE:      CS213_A_Part1_S05_20250637_ID2_ID3_ID4.zip
+ZIP_FILE:      CS213_A_Part1_S05_20250637_20250282_20250714_20250783.zip
 
 ID1:           20250637
 NAME1:         Maryam Mostafa
-FILES1:        
+FILES1:        github repo, zip file
 
-ID2:           20250002
-NAME2:         Full Name
-FILES2:        
+ID2:           20250282
+NAME2:         Salma Khaled
+FILES2:        Memory_tic-tac-toe.cpp, Memory_tic-tac-toe.h
 
-ID3:           20250003
-NAME3:         Full Name
-FILES3:        
+ID3:           20250714
+NAME3:         Noura Tarek
+FILES3:        Infinity_tic-tac-toe.cpp, Infinity_tic-tac-toe.h
 
-ID4:           20250004
-NAME4:         Full Name
-FILES4:        
+ID4:           20250783
+NAME4:         Youssef Mohamed
+FILES4:        framework and XO classes uml diagram, detailed explanation
 
 GITHUB:        https://github.com/maryammostafa0/BoardGame-OOP-fall26
-VIDEO_DESIGN:  https://youtube.com/...
-VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
+VIDEO_DESIGN:  ...
+VIDEO_GUI:     ...   
