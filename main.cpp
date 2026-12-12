@@ -2,6 +2,7 @@
 #include "Memory_Tic-Tac-Toe.h"
 #include "Infinity_Tic-Tac-Toe.h"
 #include "Misere_Tic-Tac-Toe.h"
+#include "Diamond_tic-tac-toe.h"
 #include <iostream>
 
 void play_memoryxo() {
@@ -30,6 +31,15 @@ void play_misere() {
     game->run();
 }
 
+void play_diamond() {
+    auto ui = std::make_shared<Diamond_UI>();
+    auto board = std::make_shared<Diamond_Board>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -38,6 +48,7 @@ int main() {
             << "1. Memory X-O (3x3)\n"
             << "2. Infinity Tic-Tac-Toe\n"
             << "3. Misere Tic-Tac-Toe\n"
+            << "4. Diamond Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -58,6 +69,9 @@ int main() {
             break;
         case 3:
             play_misere();
+            break;
+        case 4:
+            play_diamond();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
