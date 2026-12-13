@@ -15,10 +15,10 @@
 class SUSBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    int score_s = 0;           // points of the player who places 'S'
-    int score_u = 0;           // points of the player who places 'U'
+    int score_s = 0;           // points of the player who places s
+    int score_u = 0;           // points of the player who places U
 
-    int count_sus() const;     // how many S-U-S lines are on the board right now
+    int count_sus() const;     // how many sus lines are on the board right now
 
 public:
     SUSBoard();
@@ -33,7 +33,6 @@ public:
 };
 
 class SUSConsoleUI : public bgf::ConsoleUI<char> {
-
 public:
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;

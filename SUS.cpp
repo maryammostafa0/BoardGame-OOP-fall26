@@ -2,10 +2,9 @@
 #include <iostream>
 #include <limits>
 
-// ==================== SUSBoard ====================
-
+// ============= SUSBoard =========
 SUSBoard::SUSBoard()
-    : bgf::Board<char>(3, 3, BLANK) {
+    : bgf::Board<char>(3, 3, BLANK) { // createsa 3x3 board filled with blankcells
 }
 // counts the sus lines on the board 
 int SUSBoard::count_sus() const {
@@ -20,7 +19,6 @@ int SUSBoard::count_sus() const {
 
     return count;
 }
-
 //places the letter and gives the mover a point for every susline it created
 bool SUSBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();

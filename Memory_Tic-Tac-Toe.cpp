@@ -3,7 +3,7 @@
 #include <iostream>
 #include <limits>
 // ==================== MemoryBoard ====================
-MemoryBoard::MemoryBoard()  // Create a 3x3 board filled with blankcells
+MemoryBoard::MemoryBoard()  //ceate a 3x3 board filled with blank cells
     : bgf::Board<char>(3, 3, BLANK) {
 }
 
