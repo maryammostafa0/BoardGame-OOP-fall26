@@ -5,6 +5,7 @@
 #include "Diamond_tic-tac-toe.h"
 #include "SUS.h"
 #include "Four-in-a-row.h"
+#include "Numerical_Tic-Tac-Toe.h"
 #include <iostream>
 void play_FourInRow() {
     auto ui = std::make_shared<FourInRowConsoleUI>();
@@ -59,6 +60,15 @@ void play_diamond() {
     game.run();
 }
 
+void play_numerical() {
+    auto ui = std::make_shared<Numerical_UI>();
+    auto board = std::make_shared<Numerical_Board>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -70,6 +80,7 @@ int main() {
             << "4. Diamond Tic-Tac-Toe\n"
             << "5. SUS\n"
             << "6. Four in a Row\n"
+            << "7. Numerical Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -100,6 +111,9 @@ int main() {
         case 6:
             play_FourInRow();
             break;
+        case 7:
+            play_numerical();
+            break;    
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;
