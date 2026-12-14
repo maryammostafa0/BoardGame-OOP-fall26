@@ -1,4 +1,3 @@
-
 //A game on a 3x3 grid where the objective is to form the sequence "S-U-S". 
 // Board: A 3x3 grid. 
 //Rules: Players take turns placing either an "S" or a "U" in an empty square.
