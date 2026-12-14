@@ -7,6 +7,8 @@
 #include "Four-in-a-row.h"
 #include "Numerical_Tic-Tac-Toe.h"
 #include <iostream>
+#include "XO_5x5_Game.h"
+
 void play_FourInRow() {
     auto ui = std::make_shared<FourInRowConsoleUI>();
     auto board = std::make_shared<FourInRowBoard>();
@@ -60,9 +62,15 @@ void play_diamond() {
     game.run();
 }
 
+<<<<<<< HEAD
 void play_numerical() {
     auto ui = std::make_shared<Numerical_UI>();
     auto board = std::make_shared<Numerical_Board>();
+=======
+void play_5x5_xo() {
+    auto ui = std::make_shared<XO_5x5_ConsoleUI>();
+    auto board = std::make_shared<XO_5x5_Board>();
+>>>>>>> origin/main
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -76,11 +84,19 @@ int main() {
             << "==============================\n"
             << "1. Memory X-O (3x3)\n"
             << "2. Infinity Tic-Tac-Toe\n"
+<<<<<<< HEAD
             << "3. Misere Tic-Tac-Toe\n"
             << "4. Diamond Tic-Tac-Toe\n"
             << "5. SUS\n"
             << "6. Four in a Row\n"
             << "7. Numerical Tic-Tac-Toe\n"
+=======
+            << "3. 5x5 Tic-Tac-Toe"
+            << "4. Misere Tic-Tac-Toe\n"
+            << "5. Diamond Tic-Tac-Toe\n"
+            << "6. SUS\n"
+            << "7. Four in a Row\n"
+>>>>>>> origin/main
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -100,15 +116,18 @@ int main() {
             play_infinity();
             break;
         case 3:
-            play_misere();
+            play_5x5_xo();
             break;
         case 4:
-            play_diamond();
+            play_misere();
             break;
         case 5:
-            play_SUS();
+            play_diamond();
             break;
         case 6:
+            play_SUS();
+            break;
+        case 7:
             play_FourInRow();
             break;
         case 7:
