@@ -3,7 +3,26 @@
 #include "Infinity_Tic-Tac-Toe.h"
 #include "Misere_Tic-Tac-Toe.h"
 #include "Diamond_tic-tac-toe.h"
+#include "SUS.h"
+#include "Four-in-a-row.h"
 #include <iostream>
+void play_FourInRow() {
+    auto ui = std::make_shared<FourInRowConsoleUI>();
+    auto board = std::make_shared<FourInRowBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_SUS() {
+    auto ui = std::make_shared<SUSConsoleUI>();
+    auto board = std::make_shared<SUSBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 void play_memoryxo() {
     auto ui = std::make_shared<MemoryConsoleUI>();
@@ -49,6 +68,8 @@ int main() {
             << "2. Infinity Tic-Tac-Toe\n"
             << "3. Misere Tic-Tac-Toe\n"
             << "4. Diamond Tic-Tac-Toe\n"
+            << "5. SUS\n"
+            << "6. Four in a Row\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -72,6 +93,12 @@ int main() {
             break;
         case 4:
             play_diamond();
+            break;
+        case 5:
+            play_SUS();
+            break;
+        case 6:
+            play_FourInRow();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
