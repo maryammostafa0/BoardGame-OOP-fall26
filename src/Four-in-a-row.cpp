@@ -1,4 +1,7 @@
 #include "Four-in-a-row.h"
+#include <algorithm>
+#include <iomanip>
+#include <limits>
 
 FourInRowBoard::FourInRowBoard()
     : bgf::Board<char>(6, 7, BLANK) { // creates a 6x7 board filled with blank cells
@@ -83,6 +86,21 @@ std::vector<bgf::Move<char>> FourInRowBoard::get_valid_moves(char symbol) const 
     }
     return moves;
 } 
+ std::unique_ptr<bgf::Board<char>> FourInRowBoard::clone() const {
+    return std::make_unique<FourInRowBoard>(*this);
+}
+bool FourInRowBoard::undo_move(const bgf::Move<char>& move) {
+    int col = move.get_y();
+    if (col < 0 || col >= columns) return false;
+    for (int row = 0; row < rows; ++row) {          // find the top piece in this column
+        if (board[row][col] != BLANK) {
+            board[row][col] = BLANK;
+            --n_moves;
+            return true;
+        }
+    }
+    return false;                                   // column was empty
+}
 // ==================== FourinrowMinimaxPlayer ==================
  FourinrowMinimaxPlayer::FourinrowMinimaxPlayer( std::string name, char symbol)
   : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
