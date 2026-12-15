@@ -5,10 +5,15 @@
 #include "Diamond_tic-tac-toe.h"
 #include "SUS.h"
 #include "Four-in-a-row.h"
+<<<<<<< HEAD
 #include "Numerical_Tic-Tac-Toe.h"
 #include "XO_5x5_Game.h"
 #include <iostream>
 #include <limits>
+=======
+#include "XO_5x5_Game.h"
+#include <iostream>
+>>>>>>> origin/main
 
 void play_FourInRow() {
     auto ui = std::make_shared<FourInRowConsoleUI>();
