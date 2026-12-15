@@ -5,8 +5,8 @@
 #include "Diamond_tic-tac-toe.h"
 #include "SUS.h"
 #include "Four-in-a-row.h"
-#include <iostream>
 #include "XO_5x5_Game.h"
+#include <iostream>
 
 void play_FourInRow() {
     auto ui = std::make_shared<FourInRowConsoleUI>();
@@ -77,7 +77,7 @@ int main() {
             << "==============================\n"
             << "1. Memory X-O (3x3)\n"
             << "2. Infinity Tic-Tac-Toe\n"
-            << "3. 5x5 Tic-Tac-Toe"
+            << "3. 5x5 Tic-Tac-Toe\n"
             << "4. Misere Tic-Tac-Toe\n"
             << "5. Diamond Tic-Tac-Toe\n"
             << "6. SUS\n"
