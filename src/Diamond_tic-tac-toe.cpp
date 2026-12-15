@@ -3,9 +3,6 @@
 #include <iostream>
 #include <limits>
 
-
-static const char OUTSIDE = '#';
-
 static bool in_diamond(int x, int y) {
     return std::abs(x - 3) + std::abs(y - 3) <= 3;
 }
@@ -14,13 +11,6 @@ static bool in_diamond(int x, int y) {
 
 Diamond_Board::Diamond_Board()
     : bgf::Board<char>(7, 7, BLANK) {
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
-            if (!in_diamond(i, j)) {
-                board[i][j] = OUTSIDE;
-            }
-        }
-    }
 }
 
 bool Diamond_Board::update_board(const bgf::Move<char>& move) {
@@ -32,7 +22,7 @@ bool Diamond_Board::update_board(const bgf::Move<char>& move) {
         return false;
     }
 
-    if (!in_bounds(x, y) || board[x][y] != BLANK) {
+    if (!in_bounds(x, y) || !in_diamond(x, y) || board[x][y] != BLANK) {
         return false;
     }
 
@@ -57,8 +47,6 @@ bool Diamond_Board::undo_move(const bgf::Move<char>& move) {
 
 bool Diamond_Board::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
-
-
     int dx[] = {0, 1, 1, 1};
     int dy[] = {1, 0, 1, -1};
 
@@ -107,7 +95,7 @@ std::vector<bgf::Move<char>> Diamond_Board::get_valid_moves(char symbol) const {
 
     for (int i = 0; i < rows; ++i) {
         for (int j = 0; j < columns; ++j) {
-            if (board[i][j] == BLANK) {
+            if (in_diamond(i, j) && board[i][j] == BLANK) {
                 moves.emplace_back(i, j, symbol);
             }
         }
@@ -158,4 +146,56 @@ std::optional<bgf::Move<char>> Diamond_UI::get_human_move(const bgf::Player<char
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
+}
+
+void Diamond_UI::display_board_matrix(const std::vector<std::vector<char>>& matrix) const {
+    int n = static_cast<int>(matrix.size());
+    int step = cell_width + 1;
+
+    auto cells_in_row = [&](int i) {
+        int count = 0;
+        for (int j = 0; j < n; ++j) {
+            if (in_diamond(i, j)) ++count;
+        }
+        return count;
+    };
+
+    auto print_line = [&](int cells) {
+        std::cout << std::string((n - cells) * step / 2, ' ')
+            << std::string(cells * step + 1, '-') << "\n";
+    };
+
+    std::cout << "\n";
+    print_line(cells_in_row(0));
+
+    for (int i = 0; i < n; ++i) {
+        int cells = cells_in_row(i);
+        std::cout << std::string((n - cells) * step / 2, ' ') << "|";
+
+        for (int j = 0; j < n; ++j) {
+            if (!in_diamond(i, j)) continue;
+
+            std::string text;
+            if (matrix[i][j] == ' ') {
+                text = std::to_string(i) + "," + std::to_string(j);
+            }
+            else {
+                text = std::string(1, matrix[i][j]);
+            }
+
+            int space = cell_width - static_cast<int>(text.size());
+            std::cout << std::string(space / 2, ' ') << text
+                << std::string(space - space / 2, ' ') << "|";
+        }
+        std::cout << "\n";
+
+        if (i + 1 < n) {
+            int next = cells_in_row(i + 1);
+            print_line(cells > next ? cells : next);
+        }
+        else {
+            print_line(cells);
+        }
+    }
+    std::cout << std::endl;
 }
