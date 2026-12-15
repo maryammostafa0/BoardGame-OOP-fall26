@@ -18,10 +18,8 @@ private:
     int score_u = 0;           // points of the player who places U
 
     int count_sus() const;     // how many sus lines are on the board right now
-
 public:
     SUSBoard();
-
     bool update_board(const bgf::Move<char>& move) override;
     bool is_win(const bgf::Player<char>& player) const override;
     bool is_lose(const bgf::Player<char>& player) const override;
@@ -30,7 +28,6 @@ public:
 
     int get_score(char symbol) const { return symbol == 'S' ? score_s : score_u; }
 };
-
 class SUSConsoleUI : public bgf::ConsoleUI<char> {
 public:
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;

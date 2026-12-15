@@ -1,6 +1,5 @@
 #include "Four-in-a-row.h"
 
-
 FourInRowBoard::FourInRowBoard()
     : bgf::Board<char>(6, 7, BLANK) { // creates a 6x7 board filled with blank cells
 }
@@ -83,8 +82,193 @@ std::vector<bgf::Move<char>> FourInRowBoard::get_valid_moves(char symbol) const 
         }
     }
     return moves;
+} 
+// ==================== FourinrowMinimaxPlayer ==================
+ FourinrowMinimaxPlayer::FourinrowMinimaxPlayer( std::string name, char symbol)
+  : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
 }
+// Get opponent's symbol
+char FourinrowMinimaxPlayer::opponent_symbol() const {
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+// Evaluate one group of four cells
 
+int FourinrowMinimaxPlayer::evaluate_window(
+    const std::vector<char>& window) const {
+    int ai_count = 0;
+    int opp_count = 0;
+    int empty_count = 0;
+
+    for (char cell : window) {
+        if (cell == this->symbol)
+            ai_count++;
+        else if (cell == opponent_symbol())
+            opp_count++;
+        else
+            empty_count++;
+    }
+    if (ai_count == 3 && empty_count == 1)
+        return 100;
+
+    if (ai_count == 2 && empty_count == 2)
+        return 10;
+
+    if (ai_count == 1 && empty_count == 3)
+        return 1;
+
+    if (opp_count == 3 && empty_count == 1)
+        return -100;
+
+    if (opp_count == 2 && empty_count == 2)
+        return -10;
+
+    if (opp_count == 1 && empty_count == 3)
+        return -1;
+    return 0;
+}
+// Evaluate the entire board 
+int FourinrowMinimaxPlayer::evaluate_board(
+    const FourInRowBoard& board) const {
+    int score = 0;
+    std::vector<char> window;
+    // horizontal (cehcks if row has 4 in a row)
+    for (int r = 0; r < 6; r++) {
+        for (int c = 0; c < 4; c++) {
+            window.clear();
+            for (int i = 0; i < 4; i++)
+                window.push_back(board.get_cell(r, c + i));
+
+            score += evaluate_window(window);
+        }
+    }
+    // vertical (check if column has 4 in a row) (checks in fours in all rows )
+    for (int r = 0; r < 3; r++) { 
+        for (int c = 0; c < 7; c++) {
+            window.clear();
+            for (int i = 0; i < 4; i++)
+                window.push_back(board.get_cell(r + i, c));
+
+            score += evaluate_window(window);
+        }
+    }
+    // diagonal (down-right)
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 4; c++) {
+            window.clear();
+            for (int i = 0; i < 4; i++)
+                window.push_back(board.get_cell(r + i, c + i));
+
+            score += evaluate_window(window);
+        }
+    }
+    //dagonal (up-right)
+    for (int r = 3; r < 6; r++) {
+        for (int c = 0; c < 4; c++) {
+
+            window.clear();
+
+            for (int i = 0; i < 4; i++)
+                window.push_back(board.get_cell(r - i, c + i));
+
+            score += evaluate_window(window);
+        }
+    }
+    return score;
+}
+// Minimax with Alpha-Beta Pruning (help minimax avoid searching branches that won't be chosen)
+int FourinrowMinimaxPlayer::minimax( FourInRowBoard& sim_board,int depth,bool is_maximizing,int alpha, int beta) const {
+    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe( "Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+    // Ch
+    if (sim_board.is_win(self_probe))
+        return 100000 - depth; //prefers winning sooner
+
+    if (sim_board.is_win(opp_probe))
+        return -100000 + depth; //prefers loosing later 
+
+    if (sim_board.is_draw(self_probe))
+        return 0;
+
+    // Stop at maximum depth
+    if (depth == MAX_DEPTH)
+        return evaluate_board(sim_board);
+
+    // AI's turn ----> maximize score
+    if (is_maximizing) {
+        int best_score = std::numeric_limits<int>::min();
+        for (const auto& move :sim_board.get_valid_moves(this->symbol)) { //tries every valid move for ai
+            sim_board.update_board(move);
+
+            int score = minimax(sim_board, depth + 1, false, alpha, beta);  //explroing opponents move
+            sim_board.undo_move(move);
+
+            best_score = std::max(best_score, score);
+
+            alpha = std::max(alpha, best_score); //update best ai score
+
+            if (beta <= alpha) //stop exploring if branch cannot be better than previously explored branches
+                break;
+        }
+        return best_score;
+    }
+    //pponent's turn --> find minimum possible score
+    else {
+        int best_score = std::numeric_limits<int>::max();
+
+        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) { // try everyvalid move for opponent
+            sim_board.update_board(move);
+
+            int score = minimax( sim_board, depth + 1, true, alpha, beta); //explore what ai would do after
+            sim_board.undo_move(move);
+
+            best_score = std::min(best_score, score);
+
+            beta = std::min(beta, best_score);
+
+            if (beta <= alpha)
+                break;
+        }
+        return best_score;
+    }
+}
+// Choose the best move
+std::optional<bgf::Move<char>>
+FourinrowMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();  
+    if (!board)
+        return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board =
+        board->clone();             //cloning board to try moves without affecting actualy board
+
+    if (!sim_board)
+        return std::nullopt;
+
+    auto* four_board = dynamic_cast<FourInRowBoard*>(sim_board.get()); //convert cloned board to fourinrow board
+
+    if (!four_board)
+        return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = four_board->get_valid_moves(this->symbol);
+    if (candidates.empty())
+        return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();       //initialize best score and move
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : candidates) { // try every possible first move 
+        four_board->update_board(move);
+    
+        int score = minimax(*four_board, 1, false, std::numeric_limits<int>::min(), std::numeric_limits<int>::max()); //look at future moves
+        four_board->undo_move(move); //restore board before trying next move
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+    return best_move; //return ais chosen move
+}
 // ============= FourInRowConsoleUI ====================
 std::array<std::shared_ptr<bgf::Player<char>>, 2> FourInRowConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
@@ -98,8 +282,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FourInRowConsoleUI::setup_play
             default:
                 return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
             case bgf::PlayerType::AI:
-                
-                display_message("Smart AI isn't available yet. Choose 1 or 2.");
+                return std::make_shared<FourinrowMinimaxPlayer>(name, symbol);
                 break;
             }
         }
@@ -139,7 +322,6 @@ std::optional<bgf::Move<char>> FourInRowConsoleUI::get_human_move(const bgf::Pla
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cout << "Invalid input. Please enter a number between 0 and 6: ";
     }
-
     // x is a placeholder (0); update_board ignores it and finds the real row
     return bgf::Move<char>(0, y, player.get_symbol());
     
