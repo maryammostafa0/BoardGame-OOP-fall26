@@ -1,7 +1,9 @@
 #include "Diamond_tic-tac-toe.h"
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
+#include <utility>
 
 static bool in_diamond(int x, int y) {
     return std::abs(x - 3) + std::abs(y - 3) <= 3;
@@ -103,6 +105,124 @@ std::vector<bgf::Move<char>> Diamond_Board::get_valid_moves(char symbol) const {
     return moves;
 }
 
+// ==================== DiamondMinimaxPlayer ====================
+
+static void sort_from_center(std::vector<bgf::Move<char>>& moves) {
+    std::stable_sort(moves.begin(), moves.end(),
+        [](const bgf::Move<char>& a, const bgf::Move<char>& b) {
+            return std::abs(a.get_x() - 3) + std::abs(a.get_y() - 3) <
+                std::abs(b.get_x() - 3) + std::abs(b.get_y() - 3);
+        });
+}
+
+DiamondMinimaxPlayer::DiamondMinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char DiamondMinimaxPlayer::opponent_symbol() const {
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+
+int DiamondMinimaxPlayer::evaluate(const bgf::Board<char>& sim_board) const {
+    const auto& cells = sim_board.get_board_matrix();
+    int dx[] = {0, 1, 1, 1};
+    int dy[] = {1, 0, 1, -1};
+
+    auto score_of = [&](char s) {
+        int score = 0;
+        for (int d = 0; d < 4; ++d) {
+            int longest = 0;
+            for (int i = 0; i < sim_board.get_rows(); ++i) {
+                for (int j = 0; j < sim_board.get_columns(); ++j) {
+                    int len = 0;
+                    int x = i;
+                    int y = j;
+                    while (sim_board.in_bounds(x, y) && cells[x][y] == s) {
+                        ++len;
+                        x += dx[d];
+                        y += dy[d];
+                    }
+                    longest = std::max(longest, len);
+                }
+            }
+
+            if (longest >= 4) score += 10;
+            else if (longest == 3) score += 5;
+            else if (longest == 2) score += 1;
+        }
+        return score;
+    };
+
+    return score_of(this->symbol) - score_of(opponent_symbol());
+}
+
+int DiamondMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing, int alpha, int beta) const {
+    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    if (sim_board.is_win(self_probe)) return 1000 - depth;
+    if (sim_board.is_win(opp_probe)) return depth - 1000;
+    if (sim_board.is_draw(self_probe)) return 0;
+    if (depth >= MAX_DEPTH) return evaluate(sim_board);
+
+    char current = is_maximizing ? this->symbol : opponent_symbol();
+    std::vector<bgf::Move<char>> moves = sim_board.get_valid_moves(current);
+    sort_from_center(moves);
+
+    if (is_maximizing) {
+        int best_score = std::numeric_limits<int>::min();
+        for (const auto& move : moves) {
+            sim_board.update_board(move);
+            best_score = std::max(best_score, minimax(sim_board, depth + 1, false, alpha, beta));
+            sim_board.undo_move(move);
+
+            alpha = std::max(alpha, best_score);
+            if (beta <= alpha) break;
+        }
+        return best_score;
+    }
+    else {
+        int best_score = std::numeric_limits<int>::max();
+        for (const auto& move : moves) {
+            sim_board.update_board(move);
+            best_score = std::min(best_score, minimax(sim_board, depth + 1, true, alpha, beta));
+            sim_board.undo_move(move);
+
+            beta = std::min(beta, best_score);
+            if (beta <= alpha) break;
+        }
+        return best_score;
+    }
+}
+
+std::optional<bgf::Move<char>> DiamondMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
+    if (!sim_board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return std::nullopt;
+    sort_from_center(candidates);
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : candidates) {
+        sim_board->update_board(move);
+        int score = minimax(*sim_board, 1, false, -100000, 100000);
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+
+    return best_move;
+}
+
 // ==================== Diamond_UI ====================
 
 Diamond_UI::Diamond_UI()
@@ -114,14 +234,11 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> Diamond_UI::setup_players() {
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
-        while (type == bgf::PlayerType::AI) {
-            std::cout << "Smart AI is not available in this game. Please choose again.\n";
-            type = prompt_player_type(label);
-        }
-
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<DiamondMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
