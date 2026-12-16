@@ -7,6 +7,7 @@
 #include "Four-in-a-row.h"
 #include "Numerical_Tic-Tac-Toe.h"
 #include "XO_5x5_Game.h"
+#include "Word_Game.h"
 #include <iostream>
 #include <limits>
 
@@ -81,6 +82,15 @@ void play_5x5_xo() {
     game.run();
 }
 
+void play_word() {
+    auto ui = std::make_shared<WordConsoleUI>();
+    auto board = std::make_shared<Word_Board>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -89,11 +99,12 @@ int main() {
             << "1. Memory X-O (3x3)\n"
             << "2. Infinity Tic-Tac-Toe\n"
             << "3. 5x5 Tic-Tac-Toe\n"
-            << "4. Misere Tic-Tac-Toe\n"
-            << "5. Diamond Tic-Tac-Toe\n"
-            << "6. SUS\n"
-            << "7. Four in a Row\n"
-            << "8. Numerical Tic-Tac-Toe\n"
+            << "4. Word Game\n"
+            << "5. Misere Tic-Tac-Toe\n"
+            << "6. Diamond Tic-Tac-Toe\n"
+            << "7. SUS\n"
+            << "8. Four in a Row\n"
+            << "9. Numerical Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -116,19 +127,22 @@ int main() {
             play_5x5_xo();
             break;
         case 4:
-            play_misere();
+            play_word();
             break;
         case 5:
-            play_diamond();
+            play_misere();
             break;
         case 6:
-            play_SUS();
+            play_diamond();
             break;
         case 7:
-            play_FourInRow();
+            play_SUS();   
             break;
         case 8:
-            play_numerical();
+            play_FourInRow();   
+            break;
+        case 9:
+           play_numerical();   
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";

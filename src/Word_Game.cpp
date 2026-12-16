@@ -8,7 +8,20 @@
 // ==================== Word_Board ====================
 
 
-bool Word_Board::is_word(const std::string& w) const {
+
+void Word_Board::load_dict(const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) {
+        std::cerr << "Failed to open dictionary file: " << path << std::endl;
+        return;
+    }
+    std::string word;
+    while (file >> word) {
+        dict.insert(word);
+    }
+}
+
+bool Word_Board::is_word(const std::string& w) const {      // for the winning conditions :)
     return dict.find(w) != dict.end();
 }
 
@@ -25,7 +38,7 @@ bool Word_Board::update_board(const bgf::Move<char>& move) {
     int y = move.get_y();
     char sym = move.get_symbol();
 
-    if (!in_bounds(x, y) || board[x][y] != BLANK) {
+    if (!in_bounds(x, y) || board[x][y] != BLANK || sym < 'A' || sym > 'Z') {         // extra cnsitions to make sure its only letter allowed inbounds :)  
         return false;
     }
 
@@ -95,12 +108,14 @@ std::unique_ptr<bgf::Board<char>> Word_Board::clone() const {
 
 std::vector<bgf::Move<char>> Word_Board::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
-    moves.reserve(9 - n_moves);
+    moves.reserve((9 - n_moves) * 26);
 
     for (int i = 0; i < rows; ++i) {
         for (int j = 0; j < columns; ++j) {
             if (board[i][j] == BLANK) {
-                moves.emplace_back(i, j, symbol);
+                for (char c = 'A'; c <= 'Z'; ++c) {     // add another loop to go through all letters and use on the board instead of player symbol 
+                    moves.emplace_back(i, j, c);
+                }
             }
         }
     }
