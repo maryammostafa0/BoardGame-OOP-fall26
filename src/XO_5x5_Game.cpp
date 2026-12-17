@@ -186,7 +186,7 @@ std::optional<bgf::Move<char>> XO_5x5_ConsoleUI::get_human_move(const bgf::Playe
     while (!(std::cin >> x >> y) || x < 0 || x > 4 || y < 0 || y > 4) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
+        std::cout << "Invalid input. Please enter two numbers between 0 and 4: ";
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
