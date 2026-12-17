@@ -8,6 +8,7 @@
 #include "Numerical_Tic-Tac-Toe.h"
 #include "XO_5x5_Game.h"
 #include "Word_Game.h"
+#include "Pyramid_Game.h"
 #include <iostream>
 #include <limits>
 
@@ -91,6 +92,16 @@ void play_word() {
     game.run();
 }
 
+void play_pyramid() {
+    auto ui = std::make_shared<PyramidConsoleUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -103,8 +114,9 @@ int main() {
             << "5. Misere Tic-Tac-Toe\n"
             << "6. Diamond Tic-Tac-Toe\n"
             << "7. SUS\n"
-            << "8. Four in a Row\n"
-            << "9. Numerical Tic-Tac-Toe\n"
+            << "8. Pyramid Game\n"
+            << "9. Four in a Row\n"
+            << "10. Numerical Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -139,10 +151,13 @@ int main() {
             play_SUS();   
             break;
         case 8:
-            play_FourInRow();   
+            play_pyramid();
             break;
         case 9:
-           play_numerical();   
+            play_FourInRow();   
+            break;
+        case 10:
+            play_numerical();   
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";

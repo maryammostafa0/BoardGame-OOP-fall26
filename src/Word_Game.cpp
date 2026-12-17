@@ -38,7 +38,7 @@ bool Word_Board::update_board(const bgf::Move<char>& move) {
     int y = move.get_y();
     char sym = move.get_symbol();
 
-    if (!in_bounds(x, y) || board[x][y] != BLANK || sym < 'A' || sym > 'Z') {         // extra cnsitions to make sure its only letter allowed inbounds :)  
+    if (!in_bounds(x, y) || board[x][y] != BLANK || sym < 'A' || sym > 'Z') {         // extra cnsitions to make sure its only letters not player symbols
         return false;
     }
 
